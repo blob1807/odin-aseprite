@@ -58,6 +58,14 @@ marshal :: proc{
 }
 
 marshal_to_writer :: proc(doc: ^Document, ww: io.Writer, allocator := context.allocator) -> (file_size: int, err: Marshal_Error) {
+    defer {
+        if err != nil {
+            err_str := full_union_value_simple(err)
+            log.errorf("Failed to marshal at %v (%X) because of %v", file_size, file_size, err_str)
+            delete(err_str)
+        }
+    }
+
     ud_map_warn: bool
     s := &file_size
     b: bytes.Buffer
@@ -396,7 +404,7 @@ marshal_to_writer :: proc(doc: ^Document, ww: io.Writer, allocator := context.al
                 switch m in val.maps {
                 case Properties_Map:
                     if !ud_map_warn {
-                        log.warn("Writing User Data Maps may still have bugs.")
+                        // log.warn("Writing User Data Maps may still have bugs.")
                         ud_map_warn = true
                     }
 

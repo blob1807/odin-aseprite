@@ -2,7 +2,9 @@ package aseprite_file_handler
 
 import ir "base:intrinsics"
 import "core:log"
+import "core:fmt"
 import "core:reflect"
+import "core:strings"
 import "core:encoding/endian"
 
 @(require) import "core:strconv"
@@ -147,3 +149,19 @@ fast_log_str_num :: proc(lvl: log.Level, str: string, val: $T, sep := " ", loc :
 @(private)
 fast_log :: proc { fast_log_str, fast_log_str_enum, fast_log_str_num }
 
+
+@(private)
+full_union_value_simple :: proc(val: any, sep := ".", verb := "%w", alloc := context.allocator) -> string {
+    _val := val
+    sb := strings.builder_make_none(alloc)
+    w := strings.to_writer(&sb)
+
+    for reflect.is_union(type_info_of(_val.id)) {
+        reflect.write_type_writer(w, type_info_of(_val.id))
+        append(&sb.buf, sep)
+        _val = any{_val.data, reflect.union_variant_typeid(_val)}
+    }
+    
+    fmt.wprintf(w, verb, _val)
+    return string(sb.buf[:])
+}

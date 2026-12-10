@@ -59,7 +59,9 @@ unmarshal_from_reader :: proc(doc: ^Document, r: io.Reader, alloc: runtime.Alloc
     tr: int
     defer {
         if err != nil {
-            log.errorf("Failed to unmarshal at %v (%X) because of %v", tr, tr, err)
+            err_str := full_union_value_simple(err)
+            log.errorf("Failed to unmarshal at %v (%X) because of %v", tr, tr, err_str)
+            delete(err_str)
         }
     }
     
