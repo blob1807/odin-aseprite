@@ -182,7 +182,8 @@ read_cel :: proc(r: io.Reader, rt: ^int, color_depth: int, c_size: int, allocato
         data := make([]byte, com_size) or_return
         defer delete(data)
         read_bytes(r, data[:], rt) or_return
-        exp_size := color_depth / 8 * int(cel.height) * int(cel.width)
+
+        exp_size := int(cel.height) * int(cel.width) * int(cel.bits_per_tile / 8)
 		deflate.decompress_zlib(&buf, data[:], expected_output_size = exp_size) or_return
 
         br: bytes.Reader
@@ -223,7 +224,7 @@ read_color_profile :: proc(r: io.Reader, rt: ^int, warned: ^bool, allocator := c
         chunk.icc = make(ICC_Profile, icc_size, allocator) or_return
         read_bytes(r, cast([]u8)chunk.icc.(ICC_Profile)[:], rt) or_return
         if !warned^ {
-            log.warn("Embedded ICC Color Profiles are currently not supported.")
+            log.debug("Embedded ICC Color Profiles are currently not supported.")
             warned^ = true
         }
     }

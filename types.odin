@@ -300,7 +300,7 @@ Layer_Chunk :: struct {
 Raw_Cel :: struct{
     width:  WORD, 
     height: WORD, 
-    pixels: []PIXEL,
+    pixels: []PIXEL `fmt:"-"`,
 }
 
 Linked_Cel :: distinct WORD
@@ -309,7 +309,7 @@ Linked_Cel :: distinct WORD
 Com_Image_Cel :: struct{
     width:  WORD, 
     height: WORD, 
-    pixels: []PIXEL,
+    pixels: []PIXEL `fmt:"-"`,
 }
 
 Tile_ID :: enum(DWORD) { 

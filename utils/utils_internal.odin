@@ -94,7 +94,7 @@ format_pixels :: proc(img: Image, x := 4, y := 4, alloc := context.allocator) ->
 
         if (n+1) %% img.width == 0 { 
             append(&sb, '\n') or_return
-        }else if (n+1) %% x == 0 { 
+        } else if (n+1) %% x == 0 { 
             append(&sb, "   |") or_return
         }
         if (n+1) %% (img.width * y) == 0 { 
