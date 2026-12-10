@@ -1,3 +1,4 @@
+#+build ignore
 #+private
 package raw_aseprite_file_handler
 

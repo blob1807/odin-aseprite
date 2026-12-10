@@ -1,3 +1,4 @@
+#+build ignore
 package raw_aseprite_file_handler
 
 import "core:reflect"

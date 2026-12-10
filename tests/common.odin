@@ -74,6 +74,7 @@ get_data_path :: proc(t: ^testing.T, sub_path: string) -> (data_path: string) {
 }
 
 
+/*
 chunk_equal :: proc(x, y: ase.Chunk) -> (a: any, b: any, c: typeid, eq: bool) {
 	using ase
 
@@ -224,3 +225,4 @@ document_equal :: proc(x, y: ase.Document) -> (a: any, b: any, c: typeid, eq: bo
     eq = true
     return
 }
+*/
