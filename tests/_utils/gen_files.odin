@@ -61,16 +61,16 @@ main :: proc() {
                 ib = make([]u8, im.height * im.width * 4)
 
                 temp1 := mem.slice_data_cast([][4]u8, ib)
-                temp2 := mem.slice_data_cast([][3]u8, im.pixels.buf[im.pixels.off:])
+                temp2 := mem.slice_data_cast([][3]u8, im.pixels[:])
 
                 for &pix, p in temp1 {
                     pix.rgb = temp2[p]
                     pix.a = 255
                 }
             } else {
-                ib = im.pixels.buf[im.pixels.off:]
+                ib = im.pixels[:]
             }
-            os.write_entire_file(fmt.aprint(strings.trim_suffix(file, ".png"), ".raw", sep=""), ib)
+            _ = os.write_entire_file(fmt.aprint(strings.trim_suffix(file, ".png"), ".raw", sep=""), ib)
         }
         os.change_directory("..")
     }
@@ -78,7 +78,7 @@ main :: proc() {
     // Sprite Sheets. done file by file.
     {
         fmt.println("Sprite Sheets")
-        src := fp.join({TEST_PATH, "blob/marshmallow.aseprite"})
+        src, _ := fp.join({TEST_PATH, "blob/marshmallow.aseprite"})
 
         commands := [][]string {
             { // 16x1
@@ -141,27 +141,28 @@ main :: proc() {
         fmt.println("    DIR blob")
 
         for cmd in commands {
-            cmd[len(cmd)-1] = fp.join({UTIL_PATH, "blob", cmd[len(cmd)-1]})
+            cmd[len(cmd)-1], _ = fp.join({UTIL_PATH, "blob", cmd[len(cmd)-1]})
             p, _ := os.process_start({command=cmd})
             _, _ = os.process_wait(p)
 
             ib: []byte
             im, _ := png.load(cmd[len(cmd)-1])
             if im.channels == 3 { 
-                ib = make([]u8, im.height * im.width * 4)
+                ib = make([]u8, im.height * im.width * 4, context.temp_allocator)
 
                 temp1 := mem.slice_data_cast([][4]u8, ib)
-                temp2 := mem.slice_data_cast([][3]u8, im.pixels.buf[im.pixels.off:])
+                temp2 := mem.slice_data_cast([][3]u8, im.pixels[:])
 
                 for &pix, p in temp1 {
                     pix.rgb = temp2[p]
                     pix.a = 255
                 }
             } else {
-                ib = im.pixels.buf[im.pixels.off:]
+                ib = im.pixels[:]
             }
-            path, _ := os.join_path({strings.trim_right(cmd[len(cmd)-1], ".png"), ".raw"}, context.temp_allocator)
-            os.write_entire_file(path, ib)
+            path := fmt.aprint(strings.trim_right(cmd[len(cmd)-1], ".png"), ".raw", sep="")
+            err := os.write_entire_file(path, ib)
+            fmt.assertf(err == nil, "Failed to write file %q; Err %v.", path, err)
         }
     }
 

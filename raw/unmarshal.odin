@@ -4,7 +4,7 @@ import "core:fmt"
 import "core:log"
 import "core:bytes"
 import "core:slice"
-import "core:compress/zlib"
+import "core:compress/deflate"
 import "core:encoding/endian"
 
 //https://github.com/aseprite/aseprite/blob/main/docs/ase-file-specs.md
@@ -328,13 +328,13 @@ unmarshal :: proc(data: []byte, doc: ^ASE_Document, allocator := context.allocat
                     }
                     ct.cel = cel
 
-                }else if ct.type == 1 {
+                } else if ct.type == 1 {
                     pos = next
                     next += size_of(WORD)
                     cel, _ := endian.get_u16(data[pos:next], .Little)
                     ct.cel = Linked_Cel(cel)
 
-                }else if ct.type == 2 {
+                } else if ct.type == 2 {
                     cel: Com_Image_Cel
                     pos = next
                     next += size_of(WORD)
@@ -347,10 +347,11 @@ unmarshal :: proc(data: []byte, doc: ^ASE_Document, allocator := context.allocat
                     pos = next
                     next = t_next + int(c.size)
 
-                    buf: bytes.Buffer
-                    defer bytes.buffer_destroy(&buf)
+                    buf: [dynamic]byte
+                    defer delete(buf)
+
                     expected_size := int(h.color_depth / 8 * cel.height * cel.width)
-                    com_err := zlib.inflate(data[pos:next], &buf, expected_output_size=expected_size)
+                    com_err := deflate.decompress_zlib(&buf, data[pos:next], expected_output_size=expected_size)
 
                     // TODO: Always assume it commpressed. Error if unable to uncommpress
                     // TODO: NO REALLY DON'T FORGET TO DO THIS ONE! IT NEEDS TO BE DONE!!
@@ -360,7 +361,7 @@ unmarshal :: proc(data: []byte, doc: ^ASE_Document, allocator := context.allocat
                     } else {
                         //cel.pixel = make_slice([]u8, expected_size, allocator) or_return
                         //copy(cel.pixel[:], buf.buf[:])
-                        cel.pixel = slice.clone(buf.buf[:], allocator) or_return
+                        cel.pixel = slice.clone(buf[:], allocator) or_return
                         cel.did_com = true
                     }
 
@@ -403,11 +404,11 @@ unmarshal :: proc(data: []byte, doc: ^ASE_Document, allocator := context.allocat
                     pos = next
                     next = t_next + int(c.size)
 
-                    buf: bytes.Buffer
-                    defer bytes.buffer_destroy(&buf)
+                    buf: [dynamic]byte
+                    defer delete(buf)
 
                     expected_size := int(h.color_depth / 8 * cel.height * cel.width)
-                    com_err := zlib.inflate(data[pos:next], &buf, expected_output_size=expected_size)
+                    com_err := deflate.decompress_zlib(&buf, data[pos:next], expected_output_size=expected_size)
 
                     // TODO: Always assume it commpressed. Error if unable to uncommpress
                     // TODO: NO REALLY DON'T FORGET TO DO THIS ONE! IT NEEDS TO BE DONE!!
@@ -416,7 +417,7 @@ unmarshal :: proc(data: []byte, doc: ^ASE_Document, allocator := context.allocat
                         log.errorf("Unable to Uncompressed Tilemap. Writing raw data of %v bytes.", next-pos)
                     } else {
                         //cel.tiles = make_slice([]u8, expected_size, allocator) or_return
-                        cel.tiles = slice.clone(buf.buf[:], allocator) or_return
+                        cel.tiles = slice.clone(buf[:], allocator) or_return
                         cel.did_com = true
                     }
 
@@ -881,18 +882,18 @@ unmarshal :: proc(data: []byte, doc: ^ASE_Document, allocator := context.allocat
                     pos = next
                     next += int(img_set.length)
 
-                    buf: bytes.Buffer
-                    defer bytes.buffer_destroy(&buf)
+                    buf: [dynamic]byte
+                    defer delete(buf)
 
                     expected_size := int(ct.width) * int(ct.height) * int(ct.num_of_tiles) 
-                    com_err := zlib.inflate(data[pos:next], &buf, expected_output_size=expected_size)
+                    com_err := deflate.decompress_zlib(&buf, data[pos:next], expected_output_size=expected_size)
 
                     if com_err != nil {
                         img_set.tiles = data[pos:next]
                         log.errorf("Unable to Uncompress Tilemap. Writing raw data of %v bytes.", next-pos)
                     } else {
                         //cel.tiles = make_slice([]u8, expected_size, allocator) or_return
-                        img_set.tiles = slice.clone(buf.buf[:], allocator) or_return
+                        img_set.tiles = slice.clone(buf[:], allocator) or_return
                         img_set.did_com = true
                     }
 
