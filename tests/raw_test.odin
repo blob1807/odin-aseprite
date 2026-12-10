@@ -26,7 +26,7 @@ raw_unmarshal :: proc(t: ^testing.T) {
 		}
 	}
 
-    data := #load("/asefile/basic-16x16.aseprite")
+    data := #load("./asefile/basic-16x16.aseprite")
     doc: raw.ASE_Document
     defer raw.destroy_doc(&doc)
 
@@ -54,7 +54,7 @@ raw_marshal :: proc(t: ^testing.T) {
 		}
 	}
 
-    data := #load("/asefile/basic-16x16.aseprite")
+    data := #load("./asefile/basic-16x16.aseprite")
     doc: raw.ASE_Document
     defer raw.destroy_doc(&doc)
 
