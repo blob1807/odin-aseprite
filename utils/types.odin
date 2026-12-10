@@ -105,6 +105,7 @@ Layer :: struct {
     opacity:       int,
     visiable:      bool,
     is_background: bool,
+    is_referance:  bool,
     index:         int, 
     blend_mode:    Blend_Mode,
     tileset:       int,

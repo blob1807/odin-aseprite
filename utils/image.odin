@@ -43,6 +43,9 @@ get_image_from_cel :: proc(
     img.width = cel.width
     img.height = cel.height
     img.bpp = .RGBA
+    if layer.is_referance {
+        return
+    }
         
     if cel.tilemap.tiles != nil {
         ts := info.tilesets[layer.tileset]
@@ -124,6 +127,10 @@ get_image_bytes_from_doc_frame :: proc(
 get_image_bytes_from_cel :: proc ( 
     cel: Cel, layer: Layer, info: Info,
 ) -> (img: []byte, err: Errors) {
+    if layer.is_referance {
+        return
+    }
+
     if cel.tilemap.tiles != nil {
         ts := info.tilesets[layer.tileset]
         c := cel_from_tileset(cel, ts, info.md.bpp, info.allocator) or_return
@@ -158,7 +165,9 @@ get_image_bytes_from_frame :: proc(
     context.allocator = info.allocator
     
     img = make([]byte, info.md.width * info.md.height * 4) or_return
-    if len(frame.cels) == 0 { return }
+    if len(frame.cels) == 0 || len(info.layers) <= 0 {
+        return
+    }
 
     if !slice.is_sorted_by(frame.cels, cel_less) {
         slice.sort_by(frame.cels, cel_less)
@@ -173,7 +182,7 @@ get_image_bytes_from_frame :: proc(
 
     for cel in frame.cels {
         lay := info.layers[cel.layer]
-        if !lay.visiable { continue }
+        if !lay.visiable || lay.is_referance { continue }
 
         if cel.tilemap.tiles != nil {
             ts := info.tilesets[lay.tileset]

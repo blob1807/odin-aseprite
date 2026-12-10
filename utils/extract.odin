@@ -132,6 +132,7 @@ layers_from_doc_frame :: proc(frame: ase.Frame, layer_valid_opacity := false, al
                 visiable      = .Visiable in v.flags,
                 tileset       = int(v.tileset_index),
                 is_background = .Background in v.flags,
+                is_referance  = .Ref_Layer in v.flags,
             }
 
             #reverse for l in all_lays {
@@ -443,6 +444,7 @@ get_info :: proc(doc: ^ase.Document, info: ^Info, alloc := context.allocator) ->
                     visiable = .Visiable in c.flags,
                     tileset = int(c.tileset_index),
                     is_background = .Background in c.flags,
+                    is_referance = .Ref_Layer in c.flags,
                 }
 
                 when !ASE_USE_BUGGED_SAT {
